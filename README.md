@@ -4,6 +4,8 @@ Projeto full-stack desenvolvido no âmbito da unidade curricular de **Programaç
 É um guia turístico de Portugal com uma área pública (destinos e monumentos) e uma área
 privada de gestão protegida por autenticação JWT.
 
+**Repositório:** <https://github.com/leonardobarros-boop/guia-turistico-portugal>
+
 ![Página inicial](docs/screenshots/01-home.jpg)
 
 ## Funcionalidades
@@ -30,7 +32,7 @@ privada de gestão protegida por autenticação JWT.
 | Frontend | React 19, Vite 8, React Router 7, CSS puro |
 | Backend | Node.js, Express 4, JWT (`jsonwebtoken`), bcrypt, `mysql2` |
 | Base de dados | MySQL 8/9 |
-| Ferramentas | ESLint implícito do Vite, Git e GitHub |
+| Ferramentas | npm, Git e GitHub |
 
 ## Estrutura do projeto
 
