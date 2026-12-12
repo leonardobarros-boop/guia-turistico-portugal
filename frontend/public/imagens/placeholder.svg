@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Imagem indisponível">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f2e8"/>
+      <stop offset="1" stop-color="#eadfcd"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#fundo)"/>
+  <circle cx="600" cy="330" r="86" fill="none" stroke="#0e5a7a" stroke-width="10" opacity="0.75"/>
+  <path d="M600 258 L620 330 L600 402 L580 330 Z" fill="#c99a4b"/>
+  <path d="M528 330 L600 310 L672 330 L600 350 Z" fill="#0e5a7a" opacity="0.75"/>
+  <text x="600" y="500" text-anchor="middle" fill="#082f49" font-family="Georgia, serif" font-size="44">Guia Turístico de Portugal</text>
+  <text x="600" y="552" text-anchor="middle" fill="#5b6c78" font-family="Segoe UI, sans-serif" font-size="24">Imagem indisponível</text>
+</svg>

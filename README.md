@@ -1,0 +1,243 @@
+# Guia Turístico de Portugal
+
+Projeto full-stack desenvolvido no âmbito da unidade curricular de **Programação Web / React**.
+É um guia turístico de Portugal com uma área pública (destinos e monumentos) e uma área
+privada de gestão protegida por autenticação JWT.
+
+![Página inicial](docs/screenshots/01-home.jpg)
+
+## Funcionalidades
+
+**Área pública**
+- Página inicial com destaque, estatísticas e sugestões.
+- Lista de **destinos** com pesquisa por nome/descrição e filtro por região.
+- Página de detalhe de cada destino com os respetivos **monumentos** (relação 1:N).
+- Lista global de **monumentos** com pesquisa por nome, localização ou destino.
+- Página de contactos com formulário demonstrativo (não envia email).
+- Layout responsivo (telemóvel, tablet e desktop), paleta azul/branco/bege e logótipo próprio.
+
+**Área privada**
+- Registo e login de utilizadores; sessão guardada em `localStorage`.
+- Rotas privadas no frontend (`PrivateRoute`) e rotas protegidas no backend (JWT).
+- CRUD completo de **destinos** (entidade principal).
+- CRUD completo de **monumentos** por destino (entidade relacionada).
+- Palavras-passe protegidas com **bcrypt**; nunca são guardadas em texto simples.
+
+## Tecnologias
+
+| Camada | Tecnologias |
+|---|---|
+| Frontend | React 19, Vite 8, React Router 7, CSS puro |
+| Backend | Node.js, Express 4, JWT (`jsonwebtoken`), bcrypt, `mysql2` |
+| Base de dados | MySQL 8/9 |
+| Ferramentas | ESLint implícito do Vite, Git e GitHub |
+
+## Estrutura do projeto
+
+```text
+React-Trabalho/
+├── backend/
+│   ├── middleware/auth.js      # Verificação do token JWT
+│   ├── routes/auth.js          # Registo, login e /me
+│   ├── routes/destinos.js      # CRUD de destinos + monumentos do destino
+│   ├── routes/monumentos.js    # CRUD de monumentos
+│   ├── sql/schema.sql          # Base de dados, tabelas e dados de exemplo
+│   ├── db.js                   # Ligação ao MySQL (pool)
+│   ├── server.js               # Entrada da API e tratamento de erros
+│   ├── .env.example            # Modelo das variáveis de ambiente
+│   └── package.json
+├── frontend/
+│   ├── public/imagens/         # Fotografias locais dos destinos/monumentos
+│   ├── src/
+│   │   ├── components/         # Componentes reutilizáveis
+│   │   ├── context/            # AuthContext (sessão + JWT)
+│   │   ├── pages/              # Uma página por rota
+│   │   ├── services/api.js     # Funções de acesso à API
+│   │   ├── App.jsx             # Rotas e layout
+│   │   └── App.css / index.css # Estilos
+│   ├── vite.config.js          # Proxy /api -> localhost:3001
+│   └── package.json
+├── docs/
+│   ├── screenshots/            # Capturas de ecrã usadas no README
+│   └── relatorio.pdf           # Relatório do projeto
+├── CREDITOS-IMAGENS.md         # Autores e licenças das fotografias
+├── RELATORIO.md                # Relatório em Markdown
+└── README.md
+```
+
+## Pré-requisitos
+
+- **Node.js 18 ou superior** (testado com Node 26) e npm.
+- **MySQL 8 ou superior** em execução (local ou remoto).
+- Git (opcional, apenas para clonar).
+
+## Instalação e execução
+
+### 1. Base de dados
+
+Com o MySQL ligado, importe o esquema e os dados de exemplo:
+
+```bash
+mysql -u root -p < backend/sql/schema.sql
+```
+
+O script cria a base de dados `guia_turistico`, as tabelas `utilizadores`,
+`destinos` e `monumentos`, e insere 2 utilizadores, 6 destinos e 8 monumentos.
+
+> Se o seu MySQL tiver outro utilizador ou palavra-passe, ajuste o ficheiro `.env`
+> no passo seguinte. O script também pode ser executado no MySQL Workbench,
+> abrindo `backend/sql/schema.sql` e clicando em *Run*.
+
+### 2. Backend (API)
+
+```bash
+cd backend
+npm install
+cp .env.example .env      # Windows: copy .env.example .env
+# editar o .env com os dados do seu MySQL e um JWT_SECRET próprio
+npm start
+```
+
+A API fica disponível em **http://localhost:3001**.
+Teste rápido: **http://localhost:3001/api/ping**.
+
+Variáveis do `.env`:
+
+```env
+PORT=3001
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=guia_turistico
+JWT_SECRET=troca-este-segredo-por-um-valor-longo-e-aleatorio
+JWT_EXPIRES=8h
+```
+
+O ficheiro `.env` está no `.gitignore` e **não deve** ser enviado para o GitHub.
+
+### 3. Frontend (React)
+
+Noutro terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abrir **http://localhost:5173**. O Vite encaminha os pedidos `/api` para
+`http://localhost:3001` (ver `vite.config.js`), pelo que não é preciso configurar
+mais nada.
+
+Para gerar a versão de produção:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Conta de teste
+
+| Email | Palavra-passe |
+|---|---|
+| `demo@guia.pt` | `123456` |
+
+Também existe `maria@guia.pt` com a mesma palavra-passe. É possível criar novas
+contas na página **Criar conta**.
+
+## Rotas da API
+
+Todas as rotas começam por `/api`. As rotas marcadas com 🔒 exigem o cabeçalho
+`Authorization: Bearer <token>`.
+
+### Autenticação
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/auth/registo` | Cria conta e devolve token JWT |
+| POST | `/auth/login` | Valida credenciais e devolve token JWT |
+| GET | `/auth/me` 🔒 | Dados do utilizador autenticado |
+
+### Destinos (entidade principal)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/destinos` | Lista destinos. Aceita `?pesquisa=`, `?regiao=` e `?destaque=1` |
+| GET | `/destinos/regioes` | Lista as regiões existentes (filtro) |
+| GET | `/destinos/:id` | Destino + respetivos monumentos |
+| POST | `/destinos` 🔒 | Cria destino |
+| PUT | `/destinos/:id` 🔒 | Atualiza destino |
+| DELETE | `/destinos/:id` 🔒 | Elimina destino e, por cascata, os seus monumentos |
+| GET | `/destinos/:id/monumentos` | Monumentos de um destino |
+| POST | `/destinos/:id/monumentos` 🔒 | Cria monumento associado ao destino |
+
+### Monumentos (entidade relacionada)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/monumentos` | Lista todos. Aceita `?pesquisa=` e `?destino_id=` |
+| GET | `/monumentos/:id` | Consulta um monumento |
+| POST | `/monumentos` 🔒 | Cria monumento (recebe `destino_id`) |
+| PUT | `/monumentos/:id` 🔒 | Atualiza monumento |
+| DELETE | `/monumentos/:id` 🔒 | Elimina monumento |
+
+Exemplo de pedido de login:
+
+```bash
+curl -X POST http://localhost:3001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"demo@guia.pt","password":"123456"}'
+```
+
+Exemplo de criação de destino (substituir `<TOKEN>`):
+
+```bash
+curl -X POST http://localhost:3001/api/destinos \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d '{"nome":"Aveiro","regiao":"Centro","descricao":"A Veneza portuguesa.","descricao_longa":"Cidade de canais e ovos moles.","imagem":"/imagens/placeholder.svg","destaque":0}'
+```
+
+## Como testar a aplicação
+
+1. Abrir `http://localhost:5173` e percorrer **Início**, **Destinos**,
+   **Monumentos** e **Contactos**.
+2. Em **Destinos**, pesquisar “porto” e filtrar por região; abrir um destino e
+   confirmar que os monumentos aparecem.
+3. Tentar abrir `/gestao` sem sessão: deve redirecionar para `/login`.
+4. Entrar com `demo@guia.pt` / `123456`.
+5. Em **Gestão**, criar, editar e apagar um destino. Na coluna **Monumentos**,
+   criar, editar e apagar um monumento desse destino.
+6. Terminar sessão e confirmar que `/gestao` volta a estar bloqueada.
+7. Testar a API sem token (deve devolver **401**):
+
+```bash
+curl -X POST http://localhost:3001/api/destinos \
+  -H "Content-Type: application/json" \
+  -d '{"nome":"Sem token"}'
+```
+
+Resultados esperados: `401` sem token, `201` ao criar, `200` ao consultar e
+atualizar, e `200` ao eliminar. Estes cenários foram testados com sucesso
+(ver relatório).
+
+## Segurança e decisões
+
+- **JWT** assinado no backend e enviado pelo frontend em cada pedido privado.
+- **bcrypt** com custo 10 para as palavras-passe.
+- Consultas SQL sempre com **parâmetros** (`?`), evitando injeção de SQL.
+- Validação dos campos obrigatórios no backend e mensagens de erro claras.
+- `ON DELETE CASCADE` nos monumentos: apagar um destino remove os monumentos
+  associados, mantendo a integridade referencial.
+- A imagem de cada registo é um caminho local (`/imagens/...`) ou um URL; existe
+  um `ImagemComFallback` que mostra uma imagem genérica quando o ficheiro falha.
+- O formulário de contactos é **demonstrativo**, conforme o enunciado, e não
+  envia emails.
+
+## Créditos
+
+- Fotografias: Wikimedia Commons, com autores e licenças em
+  [`CREDITOS-IMAGENS.md`](CREDITOS-IMAGENS.md).
+- Logótipo e restantes elementos gráficos: criados para este projeto.
+- Projeto académico, sem fins comerciais.

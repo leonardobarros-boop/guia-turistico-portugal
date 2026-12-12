@@ -1,0 +1,22 @@
+# Dependências
+node_modules/
+
+# Build do frontend
+dist/
+
+# Variáveis de ambiente (nunca versionar segredos)
+.env
+.env.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operativo e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ficheiros temporários do OpenChamber
+.openchamber/
