@@ -191,34 +191,6 @@ npm run preview
 Também existe `maria@guia.pt` com a mesma palavra-passe. É possível criar novas
 contas na página **Criar conta**.
 
-## Consultar a base de dados
-
-O projeto inclui o atalho **`ver-base-de-dados.cmd`**. Com duplo clique abre uma
-consola do MySQL já ligada à base de dados `guia_turistico` e com UTF-8
-configurado (acentos corretos).
-
-Exemplos dentro da consola:
-
-```sql
-SHOW TABLES;
-DESCRIBE destinos;
-SELECT * FROM destinos;
-SELECT * FROM monumentos;
-SELECT * FROM utilizadores;  -- mostra os hashes bcrypt, não as palavras-passe
-exit
-```
-
-Para executar uma consulta única, sem entrar na consola:
-
-```bash
-ver-base-de-dados.cmd -e "SELECT nome, regiao FROM destinos;"
-```
-
-O equivalente sem o atalho, na consola do Windows:
-
-```bash
-%LOCALAPPDATA%\Programs\mysql-9.5.0-winx64\bin\mysql.exe -u root --default-character-set=utf8mb4 guia_turistico
-```
 
 Para uma interface gráfica, qualquer cliente MySQL serve (HeidiSQL, DBeaver,
 MySQL Workbench): servidor `127.0.0.1`, porta `3306`, utilizador `root` e
