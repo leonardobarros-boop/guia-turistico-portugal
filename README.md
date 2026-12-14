@@ -142,7 +142,6 @@ guia-turistico-portugal/
 │   ├── routes/monumentos.js    # CRUD de monumentos (admin)
 │   ├── routes/favoritos.js     # Favoritos de cada utilizador
 │   ├── sql/schema.sql          # Base de dados, tabelas e dados de exemplo
-│   ├── sql/migracao-admin-favoritos.sql  # Migração para bases antigas
 │   ├── db.js                   # Ligação ao MySQL (pool)
 │   ├── server.js               # Entrada da API e tratamento de erros
 │   ├── .env.example            # Modelo das variáveis de ambiente
@@ -292,9 +291,6 @@ criar como administrador, `200` ao consultar e atualizar, e `200` ao eliminar.
   `DB_USER`, `DB_PASSWORD`, `DB_NAME`) e volte a correr o `start.cmd`.
 - **Recriar a base de dados:** `mysql -u root -p < backend/sql/schema.sql`
   apaga e volta a criar as tabelas com os dados de exemplo.
-- **Base de dados criada antes dos favoritos:** corra uma vez
-  `backend/sql/migracao-admin-favoritos.sql` (adiciona o papel `role` e a tabela
-  `favoritos` sem apagar dados).
 - **Primeira execução sem internet:** é necessário ter já o Node.js LTS e o
   MySQL 8+ instalados; o `start.cmd` usa-os se estiverem a responder.
 
@@ -320,8 +316,7 @@ criar como administrador, `200` ao consultar e atualizar, e `200` ao eliminar.
 - **Código-fonte completo** — pastas `backend/` e `frontend/` (sem
   `node_modules`, que é instalado pelo `npm install`).
 - **Script SQL** — `backend/sql/schema.sql` cria a base de dados, as tabelas e os
-  dados de exemplo; `backend/sql/migracao-admin-favoritos.sql` atualiza bases de
-  dados criadas antes dos favoritos.
+  dados de exemplo.
 - **README.md** — descrição do tema e das entidades, instruções de instalação e
   execução (base de dados, backend e frontend) e credenciais de teste.
 
