@@ -8,6 +8,35 @@ privada de gestão protegida por autenticação JWT.
 
 ![Página inicial](docs/screenshots/01-home.jpg)
 
+## Início rápido (recomendado)
+
+Em Windows 10/11, com ligação à internet:
+
+1. Descarregue o projeto (ou clone o repositório).
+2. Faça duplo clique em **`start.cmd`** — ou corra `start.cmd` num terminal.
+
+Na primeira execução o script prepara automaticamente tudo o que faltar:
+
+- verifica o **Node.js** e instala-o com o `winget` se não existir;
+- instala as dependências npm do `backend` e do `frontend`;
+- usa o MySQL que já esteja a correr ou descarrega um **MySQL 9.5 portátil**
+  (≈289 MB) para `%LOCALAPPDATA%`;
+- cria o `backend/.env` com um `JWT_SECRET` aleatório;
+- cria a base de dados `guia_turistico` e importa os utilizadores, destinos e
+  monumentos de exemplo;
+- inicia a API (porta 3001) e o frontend (porta 5173) e abre o navegador.
+
+Nas execuções seguintes só arranca o que estiver em falta, sem reinstalar nada.
+A primeira execução pode demorar alguns minutos por causa do download do MySQL.
+
+| Comando | Efeito |
+|---|---|
+| `start.cmd` | arranca o projeto e abre o navegador |
+| `start.cmd -NoBrowser` | arranca o projeto sem abrir o navegador |
+
+Se já tiver um MySQL instalado com palavra-passe, crie/edite o `backend/.env`
+antes de arrancar (ver [instalação manual](#instalação-e-execução-manual)).
+
 ## Funcionalidades
 
 **Área pública**
@@ -37,7 +66,7 @@ privada de gestão protegida por autenticação JWT.
 ## Estrutura do projeto
 
 ```text
-React-Trabalho/
+guia-turistico-portugal/
 ├── backend/
 │   ├── middleware/auth.js      # Verificação do token JWT
 │   ├── routes/auth.js          # Registo, login e /me
@@ -62,6 +91,9 @@ React-Trabalho/
 ├── docs/
 │   ├── screenshots/            # Capturas de ecrã usadas no README
 │   └── relatorio.pdf           # Relatório do projeto
+├── logs/                       # Criada pelo start.cmd (não versionada)
+├── start.cmd                   # Arranque com duplo clique (Windows)
+├── start.ps1                   # Script de arranque automático
 ├── CREDITOS-IMAGENS.md         # Autores e licenças das fotografias
 ├── RELATORIO.md                # Relatório em Markdown
 └── README.md
@@ -69,11 +101,18 @@ React-Trabalho/
 
 ## Pré-requisitos
 
-- **Node.js 18 ou superior** (testado com Node 26) e npm.
-- **MySQL 8 ou superior** em execução (local ou remoto).
+- **Windows 10 ou 11** e ligação à internet na primeira execução.
+- **Node.js 18 ou superior** — opcional: o `start.cmd` instala o Node.js LTS
+  com o `winget` se ainda não estiver instalado.
+- **MySQL 8 ou superior** — opcional: se não houver MySQL a responder na porta
+  3306, o `start.cmd` instala um MySQL 9.5 portátil em `%LOCALAPPDATA%`.
 - Git (opcional, apenas para clonar).
 
-## Instalação e execução
+## Instalação e execução manual
+
+Os passos seguintes descrevem a instalação manual — úteis para usar um MySQL já
+existente, outro utilizador/palavra-passe, ou para correr os serviços à mão.
+Para o arranque automático, use o `start.cmd` (secção anterior).
 
 ### 1. Base de dados
 
@@ -223,6 +262,20 @@ curl -X POST http://localhost:3001/api/destinos \
 Resultados esperados: `401` sem token, `201` ao criar, `200` ao consultar e
 atualizar, e `200` ao eliminar. Estes cenários foram testados com sucesso
 (ver relatório).
+
+## Resolução de problemas
+
+- **Logs:** o `start.cmd` guarda o registo de cada serviço na pasta `logs/`
+  (`mysql.err.log`, `backend.err.log`, `frontend.err.log`).
+- **Portas ocupadas:** a API usa a 3001 e o Vite a 5173. Se outra aplicação
+  estiver nessas portas, feche-a ou altere `PORT` no `backend/.env` e a porta
+  em `frontend/vite.config.js`.
+- **MySQL com palavra-passe:** edite o `backend/.env` (`DB_HOST`, `DB_PORT`,
+  `DB_USER`, `DB_PASSWORD`, `DB_NAME`) e volte a correr o `start.cmd`.
+- **Recriar a base de dados:** `mysql -u root -p < backend/sql/schema.sql`
+  apaga e volta a criar as tabelas com os dados de exemplo.
+- **Primeira execução sem internet:** instale manualmente o Node.js LTS e o
+  MySQL 8+ e siga a instalação manual acima.
 
 ## Segurança e decisões
 

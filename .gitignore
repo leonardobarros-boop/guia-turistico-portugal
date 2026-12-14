@@ -11,6 +11,10 @@ dist/
 # Logs
 *.log
 npm-debug.log*
+logs/
+
+# Cópia local do repositório clonada dentro do projeto
+guia-turistico-portugal/
 
 # Sistema operativo e editores
 .DS_Store
