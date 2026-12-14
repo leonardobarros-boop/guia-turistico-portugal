@@ -9,6 +9,29 @@ protegida por autenticação JWT.
 
 ![Página inicial](docs/screenshots/01-home.jpg)
 
+## Tema e entidades do sistema
+
+O tema é um **guia turístico de Portugal**: um site onde qualquer visitante
+consulta destinos e monumentos, e onde os utilizadores registados podem guardar
+favoritos. A gestão dos conteúdos é feita por um administrador.
+
+O sistema tem quatro entidades:
+
+| Entidade | Campos principais | Relações |
+|---|---|---|
+| **Utilizador** | `nome`, `email` (único), `password_hash`, `role` (`utilizador`/`admin`) | Tem muitos favoritos |
+| **Destino** | `nome`, `regiao`, `descricao`, `descricao_longa`, `imagem`, `destaque` | Tem muitos monumentos; pode ser favorito de vários utilizadores |
+| **Monumento** | `nome`, `localizacao`, `descricao`, `imagem`, `destino_id` | Pertence a um destino; pode ser favorito de vários utilizadores |
+| **Favorito** | `utilizador_id`, `destino_id` **ou** `monumento_id` | Liga um utilizador a um destino ou a um monumento |
+
+- **Destino 1 : N Monumento** — cada monumento pertence a um destino; apagar o
+  destino apaga os seus monumentos (`ON DELETE CASCADE`).
+- **Utilizador N : M Destino/Monumento** — através da tabela `favoritos`, com um
+  par único por utilizador e uma restrição `CHECK` que garante que cada favorito
+  aponta exatamente para um destino **ou** para um monumento.
+- Novos registos são sempre `utilizador`; só a conta de administrador (criada
+  pelos dados de exemplo) pode gerir destinos e monumentos.
+
 ## Como iniciar
 
 1. Descarregue o projeto (ou clone o repositório).
@@ -38,6 +61,47 @@ O script trata automaticamente de:
 
 Só é necessário Windows 10/11 e ligação à internet na primeira execução.
 Os registos de cada serviço ficam na pasta `logs/`.
+
+## Execução manual (passo a passo)
+
+Alternativa ao `start.cmd`, útil noutro sistema operativo ou para ver cada
+componente em separado. Requer **Node.js 18+** e **MySQL 8/9**.
+
+### 1. Base de dados
+
+```bash
+mysql -u root -p < backend/sql/schema.sql
+```
+
+O script cria a base de dados `guia_turistico`, as quatro tabelas e os dados de
+exemplo (2 utilizadores, 6 destinos e 8 monumentos). Também pode ser executado
+num cliente gráfico (no HeidiSQL: ligar ao servidor, botão direito na ligação →
+*Run SQL file*).
+
+### 2. Backend (API)
+
+```bash
+cd backend
+cp .env.example .env        # Windows: copy .env.example .env
+npm install
+npm start                   # API em http://localhost:3001
+```
+
+No `.env`, ajuste `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` e `DB_NAME` se o
+seu MySQL for diferente, e defina um `JWT_SECRET` próprio. Durante o
+desenvolvimento pode usar `npm run dev` (reinicia sozinho a cada alteração).
+
+### 3. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev                 # site em http://localhost:5173
+```
+
+O Vite faz proxy de `/api` para `http://localhost:3001` (ver
+`frontend/vite.config.js`), por isso o backend tem de estar a correr. Para gerar
+a versão de produção: `npm run build` (resultado em `frontend/dist/`).
 
 ## Funcionalidades
 
@@ -103,7 +167,7 @@ guia-turistico-portugal/
 ├── logs/                       # Criada pelo start.cmd (não versionada)
 ├── start.cmd                   # Arranque com duplo clique (Windows)
 ├── start.ps1                   # Script de arranque automático
-├── ver-base-de-dados.cmd       # Consola MySQL ligada à base de dados
+├── ver-base-de-dados.cmd       # Abre o HeidiSQL ligado à base de dados
 ├── CREDITOS-IMAGENS.md         # Autores e licenças das fotografias
 ├── RELATORIO.md                # Relatório em Markdown
 └── README.md
@@ -200,8 +264,9 @@ curl -X POST http://localhost:3001/api/destinos \
 4. Entrar com `maria@guia.pt` / `123456` (utilizador normal): o menu não mostra
    **Gestão**, abrir `/gestao` mostra “Acesso restrito” e a API devolve **403**
    ao tentar alterar destinos ou monumentos.
-5. Ainda com a Maria, clicar no coração de um destino e de um monumento e
-   confirmar que aparecem na página **Favoritos**; remover um deles.
+5. Ainda com a Maria (a conta já começa com dois favoritos de exemplo), clicar
+   no coração de outro destino e de outro monumento, confirmar que aparecem na
+   página **Favoritos** e remover um deles.
 6. Terminar sessão e entrar com `demo@guia.pt` / `123456` (administrador): o menu
    mostra **Gestão** e é possível criar, editar e apagar destinos e monumentos.
 7. Testar a API sem token (deve devolver **401**) e com o token de um utilizador
@@ -249,6 +314,16 @@ criar como administrador, `200` ao consultar e atualizar, e `200` ao eliminar.
   um `ImagemComFallback` que mostra uma imagem genérica quando o ficheiro falha.
 - O formulário de contactos é **demonstrativo**, conforme o enunciado, e não
   envia emails.
+
+## Conteúdo da entrega
+
+- **Código-fonte completo** — pastas `backend/` e `frontend/` (sem
+  `node_modules`, que é instalado pelo `npm install`).
+- **Script SQL** — `backend/sql/schema.sql` cria a base de dados, as tabelas e os
+  dados de exemplo; `backend/sql/migracao-admin-favoritos.sql` atualiza bases de
+  dados criadas antes dos favoritos.
+- **README.md** — descrição do tema e das entidades, instruções de instalação e
+  execução (base de dados, backend e frontend) e credenciais de teste.
 
 ## Créditos
 

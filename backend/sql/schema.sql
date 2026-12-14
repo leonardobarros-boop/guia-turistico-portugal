@@ -164,3 +164,8 @@ INSERT INTO monumentos (destino_id, nome, localizacao, descricao, imagem) VALUES
   (5, 'Forte da Ponta da Bandeira', 'Lagos, Algarve',
    'Pequena fortaleza costeira do século XVII, o Forte da Ponta da Bandeira protegia a entrada do porto de Lagos. Do seu terraço avista-se a marina, a cidade e o azul do Atlântico.',
    '/imagens/forte-lagos.jpg');
+
+-- Favoritos de exemplo da Maria (utilizador normal).
+INSERT INTO favoritos (utilizador_id, destino_id, monumento_id) VALUES
+  (2, 1, NULL),
+  (2, NULL, 1);
