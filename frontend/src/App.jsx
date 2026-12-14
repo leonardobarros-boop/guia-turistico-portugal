@@ -11,6 +11,7 @@ import ScrollToTop from './components/ScrollToTop';
 import Contactos from './pages/Contactos';
 import DestinoDetalhe from './pages/DestinoDetalhe';
 import Destinos from './pages/Destinos';
+import Favoritos from './pages/Favoritos';
 import Gestao from './pages/Gestao';
 import GestaoDestino from './pages/GestaoDestino';
 import Home from './pages/Home';
@@ -37,9 +38,18 @@ export default function App() {
           <Route path="/registo" element={<Registo />} />
 
           <Route
-            path="/gestao"
+            path="/favoritos"
             element={
               <PrivateRoute>
+                <Favoritos />
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/gestao"
+            element={
+              <PrivateRoute adminOnly>
                 <Gestao />
               </PrivateRoute>
             }
@@ -47,7 +57,7 @@ export default function App() {
           <Route
             path="/gestao/destinos/:id"
             element={
-              <PrivateRoute>
+              <PrivateRoute adminOnly>
                 <GestaoDestino />
               </PrivateRoute>
             }

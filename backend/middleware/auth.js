@@ -2,6 +2,7 @@
 // middleware/auth.js
 // Verifica o token JWT enviado no cabeçalho Authorization.
 // Formato esperado: "Authorization: Bearer <token>"
+// Exporta também "apenasAdmin", que exige role === 'admin'.
 // ============================================================
 const jwt = require('jsonwebtoken');
 
@@ -19,7 +20,7 @@ function autenticacaoObrigatoria(req, res, next) {
   const token = cabecalho.slice(7).trim();
 
   try {
-    // O token foi criado em routes/auth.js com os dados do utilizador.
+    // O token foi criado em routes/auth.js com os dados do utilizador (incluindo o role).
     req.utilizador = jwt.verify(token, segredoJwt());
     next();
   } catch (erro) {
@@ -30,4 +31,19 @@ function autenticacaoObrigatoria(req, res, next) {
   }
 }
 
+// Só deixa passar administradores. Usar depois de autenticacaoObrigatoria
+// (ou sozinho, porque também valida o token).
+function apenasAdmin(req, res, next) {
+  autenticacaoObrigatoria(req, res, () => {
+    if (req.utilizador?.role !== 'admin') {
+      return res.status(403).json({
+        erro: 'Apenas administradores podem alterar destinos e monumentos.'
+      });
+    }
+    next();
+  });
+}
+
 module.exports = autenticacaoObrigatoria;
+module.exports.autenticacaoObrigatoria = autenticacaoObrigatoria;
+module.exports.apenasAdmin = apenasAdmin;

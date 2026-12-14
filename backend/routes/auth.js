@@ -17,7 +17,7 @@ function segredoJwt() {
 
 function gerarToken(utilizador) {
   return jwt.sign(
-    { id: utilizador.id, nome: utilizador.nome, email: utilizador.email },
+    { id: utilizador.id, nome: utilizador.nome, email: utilizador.email, role: utilizador.role },
     segredoJwt(),
     { expiresIn: process.env.JWT_EXPIRES || '8h' }
   );
@@ -51,13 +51,14 @@ router.post('/registo', async (req, res, next) => {
     }
 
     // O bcrypt transforma a palavra-passe num hash irreversível.
+    // Contas criadas pelo registo são sempre utilizadores normais (nunca admin).
     const passwordHash = await bcrypt.hash(password, 10);
     const [resultado] = await pool.query(
-      'INSERT INTO utilizadores (nome, email, password_hash) VALUES (?, ?, ?)',
-      [nome, email, passwordHash]
+      'INSERT INTO utilizadores (nome, email, password_hash, role) VALUES (?, ?, ?, ?)',
+      [nome, email, passwordHash, 'utilizador']
     );
 
-    const utilizador = { id: resultado.insertId, nome, email };
+    const utilizador = { id: resultado.insertId, nome, email, role: 'utilizador' };
     res.status(201).json({ token: gerarToken(utilizador), utilizador });
   } catch (erro) {
     next(erro);
@@ -76,7 +77,7 @@ router.post('/login', async (req, res, next) => {
     }
 
     const [linhas] = await pool.query(
-      'SELECT id, nome, email, password_hash FROM utilizadores WHERE email = ?',
+      'SELECT id, nome, email, password_hash, role FROM utilizadores WHERE email = ?',
       [email]
     );
 
@@ -92,7 +93,12 @@ router.post('/login', async (req, res, next) => {
       return res.status(401).json({ erro: 'Email ou palavra-passe incorretos.' });
     }
 
-    const utilizador = { id: utilizadorBd.id, nome: utilizadorBd.nome, email: utilizadorBd.email };
+    const utilizador = {
+      id: utilizadorBd.id,
+      nome: utilizadorBd.nome,
+      email: utilizadorBd.email,
+      role: utilizadorBd.role
+    };
     res.json({ token: gerarToken(utilizador), utilizador });
   } catch (erro) {
     next(erro);
@@ -104,7 +110,7 @@ router.post('/login', async (req, res, next) => {
 router.get('/me', autenticacaoObrigatoria, async (req, res, next) => {
   try {
     const [linhas] = await pool.query(
-      'SELECT id, nome, email, criado_em FROM utilizadores WHERE id = ?',
+      'SELECT id, nome, email, role, criado_em FROM utilizadores WHERE id = ?',
       [req.utilizador.id]
     );
 

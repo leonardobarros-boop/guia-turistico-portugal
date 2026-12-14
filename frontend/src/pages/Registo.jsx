@@ -23,7 +23,7 @@ export default function Registo() {
   const [aEnviar, setAEnviar] = useState(false);
 
   if (autenticado) {
-    return <Navigate to="/gestao" replace />;
+    return <Navigate to="/" replace />;
   }
 
   function atualizarCampo(evento) {
@@ -65,7 +65,7 @@ export default function Registo() {
     setAEnviar(true);
     try {
       await registar(formulario.nome.trim(), formulario.email.trim(), formulario.password);
-      navigate('/gestao', { replace: true });
+      navigate('/', { replace: true });
     } catch (falha) {
       setErro(falha.message);
     } finally {
@@ -78,10 +78,10 @@ export default function Registo() {
       <div className="container auth-grelha">
         <div className="auth-lado auth-lado-registo">
           <span className="etiqueta-clara">Junta-te ao guia</span>
-          <h2>Uma conta para manter os destinos sempre atualizados.</h2>
+          <h2>Uma conta para guardar os teus favoritos.</h2>
           <p>
-            Cria a tua conta em segundos. Depois podes adicionar novos destinos,
-            monumentos e descrições ao guia.
+            Cria a tua conta em segundos e guarda destinos e monumentos para
+            visitar mais tarde.
           </p>
           <div className="auth-lado-imagem">
             <img src="/imagens/porto.jpg" alt="Ribeira do Porto e o rio Douro" loading="lazy" />

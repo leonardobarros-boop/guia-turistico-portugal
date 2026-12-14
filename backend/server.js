@@ -11,6 +11,7 @@ const pool = require('./db');
 const rotasAuth = require('./routes/auth');
 const rotasDestinos = require('./routes/destinos');
 const rotasMonumentos = require('./routes/monumentos');
+const rotasFavoritos = require('./routes/favoritos');
 
 const app = express();
 const PORTA = Number(process.env.PORT) || 3001;
@@ -30,6 +31,7 @@ app.get('/api/ping', (req, res) => {
 app.use('/api/auth', rotasAuth);
 app.use('/api/destinos', rotasDestinos);
 app.use('/api/monumentos', rotasMonumentos);
+app.use('/api/favoritos', rotasFavoritos);
 
 // Rota não encontrada.
 app.use((req, res) => {

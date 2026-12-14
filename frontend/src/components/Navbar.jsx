@@ -17,7 +17,7 @@ function classeLigacao({ isActive }) {
 
 export default function Navbar() {
   const [menuAberto, setMenuAberto] = useState(false);
-  const { autenticado, utilizador, sair } = useAuth();
+  const { autenticado, admin, utilizador, sair } = useAuth();
   const navigate = useNavigate();
 
   function fecharMenu() {
@@ -70,9 +70,14 @@ export default function Navbar() {
           <div className="menu-sessao">
             {autenticado ? (
               <>
-                <NavLink to="/gestao" className={classeLigacao} onClick={fecharMenu}>
-                  Gestão
+                <NavLink to="/favoritos" className={classeLigacao} onClick={fecharMenu}>
+                  Favoritos
                 </NavLink>
+                {admin && (
+                  <NavLink to="/gestao" className={classeLigacao} onClick={fecharMenu}>
+                    Gestão
+                  </NavLink>
+                )}
                 <span className="utilizador" title={utilizador?.email}>
                   <IconeUtilizador />
                   {utilizador?.nome?.split(' ')[0] || 'Utilizador'}

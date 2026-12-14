@@ -5,7 +5,7 @@
 // ============================================================
 const express = require('express');
 const pool = require('../db');
-const autenticacaoObrigatoria = require('../middleware/auth');
+const { apenasAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -130,7 +130,7 @@ router.get('/:id', async (req, res, next) => {
 });
 
 // POST /api/destinos (privada)
-router.post('/', autenticacaoObrigatoria, async (req, res, next) => {
+router.post('/', apenasAdmin, async (req, res, next) => {
   try {
     const validacao = validarDestino(req.body || {});
     if (validacao.erro) {
@@ -152,7 +152,7 @@ router.post('/', autenticacaoObrigatoria, async (req, res, next) => {
 });
 
 // PUT /api/destinos/:id (privada)
-router.put('/:id', autenticacaoObrigatoria, async (req, res, next) => {
+router.put('/:id', apenasAdmin, async (req, res, next) => {
   try {
     const id = lerId(req.params.id);
     if (!id) {
@@ -186,7 +186,7 @@ router.put('/:id', autenticacaoObrigatoria, async (req, res, next) => {
 // DELETE /api/destinos/:id (privada)
 // A chave estrangeira tem ON DELETE CASCADE: os monumentos
 // associados são apagados automaticamente.
-router.delete('/:id', autenticacaoObrigatoria, async (req, res, next) => {
+router.delete('/:id', apenasAdmin, async (req, res, next) => {
   try {
     const id = lerId(req.params.id);
     if (!id) {
@@ -230,7 +230,7 @@ router.get('/:id/monumentos', async (req, res, next) => {
 
 // POST /api/destinos/:id/monumentos (privada)
 // Cria um monumento associado a um destino.
-router.post('/:id/monumentos', autenticacaoObrigatoria, async (req, res, next) => {
+router.post('/:id/monumentos', apenasAdmin, async (req, res, next) => {
   try {
     const id = lerId(req.params.id);
     if (!id) {

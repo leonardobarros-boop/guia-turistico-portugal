@@ -2,8 +2,9 @@
 // context/AuthContext.jsx
 // Guarda a sessão do utilizador. O token e os dados ficam em
 // localStorage para a sessão sobreviver a um refresh da página.
+// Expõe também "admin", calculado a partir do role do utilizador.
 // ============================================================
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { apiFetch } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -23,6 +24,37 @@ function lerUtilizadorGuardado() {
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(CHAVE_TOKEN));
   const [utilizador, setUtilizador] = useState(lerUtilizadorGuardado);
+
+  function limparSessao() {
+    localStorage.removeItem(CHAVE_TOKEN);
+    localStorage.removeItem(CHAVE_UTILIZADOR);
+    setToken(null);
+    setUtilizador(null);
+  }
+
+  // Ao carregar a página com uma sessão guardada, atualiza os dados do
+  // utilizador (nome, email e role) a partir da API.
+  useEffect(() => {
+    if (!token) return undefined;
+    let ativo = true;
+
+    apiFetch('/auth/me')
+      .then((dados) => {
+        if (!ativo || !dados?.utilizador) return;
+        localStorage.setItem(CHAVE_UTILIZADOR, JSON.stringify(dados.utilizador));
+        setUtilizador(dados.utilizador);
+      })
+      .catch((falha) => {
+        if (!ativo) return;
+        if (falha.status === 401) {
+          limparSessao();
+        }
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [token]);
 
   function guardarSessao(novoToken, novoUtilizador) {
     localStorage.setItem(CHAVE_TOKEN, novoToken);
@@ -50,16 +82,14 @@ export function AuthProvider({ children }) {
   }
 
   function sair() {
-    localStorage.removeItem(CHAVE_TOKEN);
-    localStorage.removeItem(CHAVE_UTILIZADOR);
-    setToken(null);
-    setUtilizador(null);
+    limparSessao();
   }
 
   const valor = {
     token,
     utilizador,
     autenticado: Boolean(token && utilizador),
+    admin: Boolean(token && utilizador?.role === 'admin'),
     entrar,
     registar,
     sair

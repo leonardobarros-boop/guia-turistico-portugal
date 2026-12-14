@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Alerta from '../components/Alerta';
+import BotaoFavorito from '../components/BotaoFavorito';
 import ImagemComFallback from '../components/ImagemComFallback';
 import MonumentoCard from '../components/MonumentoCard';
 import { IconePin, IconeSeta } from '../components/Icones';
@@ -14,7 +15,7 @@ import { apiFetch } from '../services/api';
 
 export default function DestinoDetalhe() {
   const { id } = useParams();
-  const { autenticado } = useAuth();
+  const { autenticado, admin } = useAuth();
   const [destino, setDestino] = useState(null);
   const [monumentos, setMonumentos] = useState([]);
   const [estado, setEstado] = useState('a-carregar');
@@ -161,6 +162,15 @@ export default function DestinoDetalhe() {
               </dl>
 
               {autenticado && (
+                <BotaoFavorito
+                  tipo="destino"
+                  id={destino.id}
+                  comTexto
+                  className="botao-bloco"
+                />
+              )}
+
+              {admin && (
                 <Link to={`/gestao/destinos/${destino.id}`} className="botao botao-bloco">
                   Gerir este destino
                 </Link>

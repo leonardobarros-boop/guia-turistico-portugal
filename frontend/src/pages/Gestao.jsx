@@ -145,11 +145,11 @@ export default function Gestao() {
     <>
       <section className="pagina-cabecalho pagina-cabecalho-gestao">
         <div className="container">
-          <span className="etiqueta">Área privada</span>
+          <span className="etiqueta">Administração</span>
           <h1>Gestão de destinos</h1>
           <p>
-            Olá, <strong>{utilizador?.nome}</strong>. Aqui podes manter os destinos e os
-            seus monumentos atualizados.
+            Olá, <strong>{utilizador?.nome}</strong>. Área de administração: aqui podes manter
+            os destinos e os seus monumentos atualizados.
           </p>
 
           <div className="gestao-numeros">

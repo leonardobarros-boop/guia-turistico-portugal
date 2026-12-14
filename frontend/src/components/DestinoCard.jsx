@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BotaoFavorito from './BotaoFavorito';
 import ImagemComFallback from './ImagemComFallback';
 import { IconePin, IconeSeta } from './Icones';
 
@@ -12,6 +13,7 @@ export default function DestinoCard({ destino }) {
           {destino.regiao}
         </span>
         {Boolean(destino.destaque) && <span className="etiqueta-destaque">Em destaque</span>}
+        <BotaoFavorito tipo="destino" id={destino.id} />
       </div>
 
       <div className="cartao-corpo">

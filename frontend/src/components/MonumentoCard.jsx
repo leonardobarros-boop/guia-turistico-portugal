@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BotaoFavorito from './BotaoFavorito';
 import ImagemComFallback from './ImagemComFallback';
 import { IconePin } from './Icones';
 
@@ -7,6 +8,7 @@ export default function MonumentoCard({ monumento, mostrarDestino = true }) {
     <article className="cartao-monumento">
       <div className="cartao-imagem">
         <ImagemComFallback src={monumento.imagem} alt={`Fotografia de ${monumento.nome}`} />
+        <BotaoFavorito tipo="monumento" id={monumento.id} />
       </div>
 
       <div className="cartao-corpo">

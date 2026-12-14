@@ -13,7 +13,8 @@ USE guia_turistico;
 -- Garante que os acentos e caracteres portugueses são lidos corretamente.
 SET NAMES utf8mb4;
 
--- Apagar primeiro a tabela que tem a chave estrangeira.
+-- Apagar primeiro as tabelas que têm chaves estrangeiras.
+DROP TABLE IF EXISTS favoritos;
 DROP TABLE IF EXISTS monumentos;
 DROP TABLE IF EXISTS destinos;
 DROP TABLE IF EXISTS utilizadores;
@@ -26,6 +27,9 @@ CREATE TABLE utilizadores (
   nome VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
+  -- 'admin' pode criar, editar e apagar destinos e monumentos;
+  -- 'utilizador' só consulta o site e gere os seus favoritos.
+  role ENUM('utilizador', 'admin') NOT NULL DEFAULT 'utilizador',
   criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -62,14 +66,40 @@ CREATE TABLE monumentos (
   INDEX idx_monumentos_destino (destino_id)
 ) ENGINE=InnoDB;
 
+-- ------------------------------------------------------------
+-- Favoritos (destinos ou monumentos guardados por cada utilizador)
+-- Cada linha aponta para um destino OU para um monumento.
+-- ------------------------------------------------------------
+CREATE TABLE favoritos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  utilizador_id INT UNSIGNED NOT NULL,
+  destino_id INT UNSIGNED NULL,
+  monumento_id INT UNSIGNED NULL,
+  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_favoritos_utilizador
+    FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_favoritos_destino
+    FOREIGN KEY (destino_id) REFERENCES destinos(id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_favoritos_monumento
+    FOREIGN KEY (monumento_id) REFERENCES monumentos(id)
+    ON DELETE CASCADE,
+  CONSTRAINT chk_favoritos_um_alvo
+    CHECK ((destino_id IS NOT NULL) XOR (monumento_id IS NOT NULL)),
+  UNIQUE KEY uq_favoritos_destino (utilizador_id, destino_id),
+  UNIQUE KEY uq_favoritos_monumento (utilizador_id, monumento_id)
+) ENGINE=InnoDB;
+
 -- ============================================================
 -- Dados de exemplo
--- Utilizador de teste: demo@guia.pt / 123456
+-- Utilizador de teste: demo@guia.pt / 123456 (admin)
+-- Utilizador normal:  maria@guia.pt / 123456
 -- (o valor abaixo é o hash bcrypt de 123456, nunca a password em texto)
 -- ============================================================
-INSERT INTO utilizadores (nome, email, password_hash) VALUES
-  ('Visitante Demo', 'demo@guia.pt', '$2b$10$/X3o43KiHrnftOLICU159uuyyYNZAndYUE3.rF018J2PTHOYUX1nO'),
-  ('Maria Silva', 'maria@guia.pt', '$2b$10$/X3o43KiHrnftOLICU159uuyyYNZAndYUE3.rF018J2PTHOYUX1nO');
+INSERT INTO utilizadores (nome, email, password_hash, role) VALUES
+  ('Visitante Demo', 'demo@guia.pt', '$2b$10$/X3o43KiHrnftOLICU159uuyyYNZAndYUE3.rF018J2PTHOYUX1nO', 'admin'),
+  ('Maria Silva', 'maria@guia.pt', '$2b$10$/X3o43KiHrnftOLICU159uuyyYNZAndYUE3.rF018J2PTHOYUX1nO', 'utilizador');
 
 INSERT INTO destinos (nome, regiao, descricao, descricao_longa, imagem, destaque) VALUES
   ('Lisboa', 'Lisboa',

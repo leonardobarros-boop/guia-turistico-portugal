@@ -12,7 +12,7 @@ export default function Login() {
   const { autenticado, entrar } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const destino = location.state?.de || '/gestao';
+  const destino = location.state?.de || '/';
 
   const [email, setEmail] = useState('demo@guia.pt');
   const [password, setPassword] = useState('123456');
@@ -20,7 +20,7 @@ export default function Login() {
   const [aEnviar, setAEnviar] = useState(false);
 
   if (autenticado) {
-    return <Navigate to="/gestao" replace />;
+    return <Navigate to="/" replace />;
   }
 
   async function submeter(evento) {
@@ -42,11 +42,11 @@ export default function Login() {
     <section className="pagina-auth">
       <div className="container auth-grelha">
         <div className="auth-lado">
-          <span className="etiqueta-clara">Área de gestão</span>
-          <h2>Cuida do guia como se fosse a tua próxima viagem.</h2>
+          <span className="etiqueta-clara">A tua conta</span>
+          <h2>Guarda os destinos que queres visitar.</h2>
           <p>
-            Inicia sessão para criar, editar e eliminar destinos e monumentos.
-            As páginas de gestão são privadas.
+            Inicia sessão para adicionares destinos e monumentos aos favoritos.
+            A gestão do guia é exclusiva do administrador.
           </p>
           <div className="auth-lado-imagem">
             <img src="/imagens/sintra.jpg" alt="Palácio da Pena, em Sintra" loading="lazy" />
@@ -57,7 +57,7 @@ export default function Login() {
           <span className="etiqueta">Bem-vindo de volta</span>
           <h1>Iniciar sessão</h1>
           <p className="texto-suave">
-            Introduz os teus dados para acederes à gestão do guia.
+            Introduz os teus dados para continuares.
           </p>
 
           <Alerta tipo="erro">{erro}</Alerta>
@@ -99,9 +99,9 @@ export default function Login() {
           </p>
 
           <div className="credenciais-demo">
-            <strong>Conta de teste</strong>
-            <span>Email: demo@guia.pt</span>
-            <span>Palavra-passe: 123456</span>
+            <strong>Contas de teste</strong>
+            <span>Admin: demo@guia.pt / 123456</span>
+            <span>Utilizador: maria@guia.pt / 123456</span>
           </div>
         </div>
       </div>
