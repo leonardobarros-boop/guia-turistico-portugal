@@ -1,7 +1,7 @@
 # Pequeno Relatório — Guia Turístico de Portugal
 
 **Unidade curricular:** Programação Web / React · **Ano letivo:** 2025/2026  
-**Autor:** _(preencher)_
+**Autor:** Leonardo Barros
 
 ---
 

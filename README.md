@@ -92,7 +92,8 @@ guia-turistico-portugal/
 │   ├── screenshots/            # Capturas de ecrã usadas no README
 │   ├── relatorio.pdf           # Relatório completo do projeto
 │   ├── relatorio-parte-4.md    # Pequeno relatório (modelo, rotas, decisões)
-│   └── relatorio-parte-4.pdf   # Versão PDF do pequeno relatório
+│   ├── relatorio-parte-4.pdf   # Versão PDF do pequeno relatório
+│   └── guia-turistico.docx     # Versão Word (tabelas e diagrama formatados)
 ├── logs/                       # Criada pelo start.cmd (não versionada)
 ├── start.cmd                   # Arranque com duplo clique (Windows)
 ├── start.ps1                   # Script de arranque automático
