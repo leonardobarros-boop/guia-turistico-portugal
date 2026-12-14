@@ -90,7 +90,9 @@ guia-turistico-portugal/
 │   └── package.json
 ├── docs/
 │   ├── screenshots/            # Capturas de ecrã usadas no README
-│   └── relatorio.pdf           # Relatório do projeto
+│   ├── relatorio.pdf           # Relatório completo do projeto
+│   ├── relatorio-parte-4.md    # Pequeno relatório (modelo, rotas, decisões)
+│   └── relatorio-parte-4.pdf   # Versão PDF do pequeno relatório
 ├── logs/                       # Criada pelo start.cmd (não versionada)
 ├── start.cmd                   # Arranque com duplo clique (Windows)
 ├── start.ps1                   # Script de arranque automático
