@@ -193,23 +193,23 @@ function Install-PortableMySql {
 
   Write-Passo 'A extrair o MySQL...'
   Expand-Archive -Path $zip -DestinationPath $mysqlPortableRoot -Force
-  $home = Join-Path $mysqlPortableRoot 'mysql-9.5.0-winx64'
-  if (-not (Test-Path (Join-Path $home 'bin\mysqld.exe'))) {
+  $mysqlHome = Join-Path $mysqlPortableRoot 'mysql-9.5.0-winx64'
+  if (-not (Test-Path (Join-Path $mysqlHome 'bin\mysqld.exe'))) {
     throw 'Nao foi possivel extrair o MySQL portatil.'
   }
 
   Remove-Item $zip -Force -ErrorAction SilentlyContinue
-  Write-Ok "MySQL portatil instalado em $home."
-  return $home
+  Write-Ok "MySQL portatil instalado em $mysqlHome."
+  return $mysqlHome
 }
 
 function Ensure-MySqlIni {
-  param([string]$Home, [int]$Porta)
+  param([string]$MySqlHome, [int]$Porta)
   $ini = Join-Path $mysqlData 'my.ini'
   if (Test-Path $ini) { return $ini }
 
   New-Item -ItemType Directory -Force -Path $mysqlData | Out-Null
-  $basedir = $Home.Replace('\', '/')
+  $basedir = $MySqlHome.Replace('\', '/')
   $datadir = (Join-Path $mysqlData 'data').Replace('\', '/')
   @"
 [mysqld]
@@ -228,20 +228,20 @@ default-character-set=utf8mb4
 }
 
 function Iniciar-MySqlPortatil {
-  param([string]$Home, [int]$Porta)
-  $ini = Ensure-MySqlIni -Home $Home -Porta $Porta
+  param([string]$MySqlHome, [int]$Porta)
+  $ini = Ensure-MySqlIni -MySqlHome $MySqlHome -Porta $Porta
   $datadir = Join-Path $mysqlData 'data'
 
   if (-not (Test-Path $datadir)) {
     Write-Passo 'A preparar a pasta de dados do MySQL (primeira execucao)...'
-    $codigo = Invoke-Nativo -Exe (Join-Path $Home 'bin\mysqld.exe') -Argumentos @("--defaults-file=$ini", '--initialize-insecure')
+    $codigo = Invoke-Nativo -Exe (Join-Path $MySqlHome 'bin\mysqld.exe') -Argumentos @("--defaults-file=$ini", '--initialize-insecure')
     if ($codigo -ne 0 -or -not (Test-Path $datadir)) {
       throw 'Nao foi possivel inicializar a base de dados do MySQL.'
     }
   }
 
   Write-Passo 'A iniciar o MySQL...'
-  Start-Process -FilePath (Join-Path $Home 'bin\mysqld.exe') `
+  Start-Process -FilePath (Join-Path $MySqlHome 'bin\mysqld.exe') `
     -ArgumentList "--defaults-file=`"$ini`"" `
     -RedirectStandardOutput (Join-Path $logs 'mysql.out.log') `
     -RedirectStandardError (Join-Path $logs 'mysql.err.log') `
@@ -275,10 +275,10 @@ function Ensure-MySql {
   }
 
   # 2. Instalacao portatil (descarregada automaticamente na primeira vez).
-  $home = Find-PortableMySql
-  if (-not $home) { $home = Install-PortableMySql }
-  Iniciar-MySqlPortatil -Home $home -Porta $Porta
-  Write-Ok "MySQL iniciado (portatil: $home)."
+  $mysqlHome = Find-PortableMySql
+  if (-not $mysqlHome) { $mysqlHome = Install-PortableMySql }
+  Iniciar-MySqlPortatil -MySqlHome $mysqlHome -Porta $Porta
+  Write-Ok "MySQL iniciado (portatil: $mysqlHome)."
 }
 
 # ------------------------------------------------------------
@@ -536,3 +536,4 @@ Write-Host ''
 if (-not $NoBrowser) {
   Start-Process 'http://localhost:5173/'
 }
+
